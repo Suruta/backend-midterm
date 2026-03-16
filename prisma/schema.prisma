@@ -1,0 +1,109 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id Int @id @default(autoincrement())
+  email String @unique
+  name String
+  createdAt DateTime @default(now())
+
+  projects Project[]
+  pledges Pledge[]
+
+  @@map("users")
+}
+
+model Project {
+  id Int @id @default(autoincrement())
+
+  ownerId Int
+  owner User @relation(fields: [ownerId], references: [id])
+
+  goal Decimal
+  cap Decimal?
+  deadline DateTime
+  status String @default("DRAFT") // DRAFT, ACTIVE, SUCCESSFUL, FAILED
+
+  rewardTiers RewardTier[]
+  pledges Pledge[]
+
+  @@map("projects")
+}
+
+model RewardTier {
+  id Int @id @default(autoincrement())
+
+  projectId Int
+  project Project @relation(fields: [projectId], references: [id])
+
+  title String
+  amount Decimal
+  quantityTotal Int
+  quantityRemaining Int
+
+  pledges Pledge[]
+
+  @@map("reward_tiers")
+}
+
+model Pledge {
+  id Int @id @default(autoincrement())
+
+  projectId Int
+  project Project @relation(fields: [projectId], references: [id])
+
+  backerId Int
+  backer User @relation(fields: [backerId], references: [id])
+
+  tierId Int?
+  tier RewardTier? @relation(fields: [tierId], references: [id])
+
+  amount Decimal
+  status String @default("PENDING") // PENDING, PAID, REFUNDED
+
+  refund Refund?
+
+  @@map("pledge")
+}
+
+model Refund {
+  id Int @id @default(autoincrement())
+
+  pledgeId Int @unique
+  pledge Pledge @relation(fields: [pledgeId], references: [id])
+
+  amount Decimal
+  status String // COMPLETED, FAILED
+
+  @@map("refund")
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
